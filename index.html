@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Pengumpulan Tugas SMP</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Menggunakan Phosphor Icons untuk ikon-ikon cantik -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Efek transisi halus untuk modal */
+        .modal-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Navbar / Header -->
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <i class="ph ph-books text-2xl"></i>
+                </div>
+                <h1 class="font-bold text-xl text-slate-800 hidden sm:block">Pengumpulan Tugas SMP</h1>
+            </div>
+            <div class="text-sm font-medium text-slate-500">
+                Portal Resmi
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl w-full space-y-8">
+            
+            <!-- Hero Section -->
+            <div class="text-center space-y-4">
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                    Pengumpulan Tugas SMP
+                </h2>
+                <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
+                    Silakan unggah dokumen tugas Anda di bawah ini. Pastikan format dokumen sesuai dengan ketentuan yang berlaku (PDF/JPG/PNG).
+                </p>
+            </div>
+
+            <!-- Form Card -->
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="bg-blue-50 border-b border-blue-100 p-6">
+                    <h3 class="text-lg font-semibold text-blue-900 flex items-center gap-2">
+                        <i class="ph ph-file-text text-xl"></i>
+                        Formulir Penyerahan Tugas
+                    </h3>
+                </div>
+
+                <form id="uploadForm" class="p-6 sm:p-8 space-y-6">
+                    
+                    <!-- File Dropzone -->
+                    <div class="space-y-2 pt-2">
+                        <label class="block text-sm font-medium text-slate-700">Unggah Tugas <span class="text-red-500">*</span></label>
+                        <div id="dropzone" class="mt-1 flex justify-center px-6 pt-10 pb-10 border-2 border-slate-300 border-dashed rounded-xl cursor-pointer hover:bg-slate-50 transition-colors group">
+                            <div class="space-y-2 text-center">
+                                <i class="ph ph-cloud-arrow-up text-5xl text-slate-400 group-hover:text-blue-500 transition-colors mx-auto"></i>
+                                <div class="flex text-sm text-slate-600 justify-center">
+                                    <label for="file-upload" class="relative cursor-pointer rounded-md font-semibold text-blue-600 hover:text-blue-500 focus-within:outline-none">
+                                        <span>Pilih file dokumen</span>
+                                        <input id="file-upload" name="file-upload" type="file" class="sr-only" required multiple>
+                                    </label>
+                                    <p class="pl-1">atau tarik dan lepas (drag & drop)</p>
+                                </div>
+                                <p class="text-xs text-slate-500 text-center" id="file-info">
+                                    PDF, PNG, JPG maksimal 10MB
+                                </p>
+                            </div>
+                        </div>
+                        <!-- Area to show selected files -->
+                        <div id="file-list" class="hidden mt-4 space-y-2">
+                            <!-- File items will be injected here via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4">
+                        <button type="submit" id="submitBtn" class="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-sm text-base font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                            <span id="btnText">Kirim Tugas</span>
+                            <i id="btnIcon" class="ph ph-paper-plane-right ml-2 text-xl"></i>
+                            <!-- Spinner icon hidden by default -->
+                            <i id="loadingIcon" class="ph ph-spinner animate-spin ml-2 text-xl hidden"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Informasi tambahan / Footer -->
+            <p class="text-center text-sm text-slate-500">
+                Mengalami kendala? Silakan hubungi admin <a href="#" class="text-blue-600 hover:underline">Pusat Bantuan</a>.<br>
+                &copy; 2026 Portal Pendidikan.
+            </p>
+        </div>
+    </main>
+
+    <!-- Custom Modal for Success / Redirection -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- Background backdrop -->
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <!-- Modal panel -->
+                <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg modal-transition scale-95 opacity-0" id="modalPanel">
+                    <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <i class="ph ph-check-circle text-green-600 text-2xl"></i>
+                            </div>
+                            <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+                                <h3 class="text-lg font-semibold leading-6 text-slate-900" id="modal-title">Pengajuan Berhasil Diproses!</h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-slate-500">
+                                        Sistem telah merekam pengajuan Anda. Untuk memastikan tugas Anda masuk, klik tombol di bawah ini untuk mengunggah file langsung ke Folder Google Drive Pengumpulan.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 px-4 py-3 flex flex-col sm:flex-row-reverse sm:px-6 gap-3 border-t border-slate-200">
+                        <!-- Direct Link to User's Google Drive Folder -->
+                        <a href="https://drive.google.com/drive/folders/195y_r1gEoUZDK_VhqeVV3i2DaSx-y05P?usp=drive_link" target="_blank" class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 sm:ml-3 sm:w-auto transition-colors items-center gap-2">
+                            Buka Folder Drive <i class="ph ph-arrow-square-out text-lg"></i>
+                        </a>
+                        <button type="button" onclick="closeModal()" class="mt-3 inline-flex w-full justify-center rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 sm:mt-0 sm:w-auto transition-colors">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const form = document.getElementById('uploadForm');
+        const fileInput = document.getElementById('file-upload');
+        const dropzone = document.getElementById('dropzone');
+        const fileListContainer = document.getElementById('file-list');
+        const fileInfoText = document.getElementById('file-info');
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnIcon = document.getElementById('btnIcon');
+        const loadingIcon = document.getElementById('loadingIcon');
+        
+        const modal = document.getElementById('successModal');
+        const modalPanel = document.getElementById('modalPanel');
+
+        // Handle File Selection (Showing file names)
+        fileInput.addEventListener('change', function(e) {
+            handleFiles(this.files);
+        });
+
+        // Handle Drag & Drop
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('border-blue-500', 'bg-blue-50');
+            dropzone.classList.remove('border-slate-300');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('border-blue-500', 'bg-blue-50');
+            dropzone.classList.add('border-slate-300');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-blue-500', 'bg-blue-50');
+            dropzone.classList.add('border-slate-300');
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+
+        function handleFiles(files) {
+            if(files.length === 0) return;
+            
+            fileListContainer.innerHTML = ''; // Clear previous
+            fileListContainer.classList.remove('hidden');
+            fileInfoText.classList.add('hidden');
+
+            Array.from(files).forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'flex items-center p-3 bg-slate-50 border border-slate-200 rounded-lg';
+                
+                // Icon based on type
+                let iconClass = 'ph-file';
+                if(file.type.includes('pdf')) iconClass = 'ph-file-pdf text-red-500';
+                else if(file.type.includes('image')) iconClass = 'ph-file-image text-blue-500';
+
+                fileItem.innerHTML = `
+                    <i class="ph ${iconClass} text-2xl mr-3 text-slate-500"></i>
+                    <div class="flex-1 truncate">
+                        <p class="text-sm font-medium text-slate-700 truncate">${file.name}</p>
+                        <p class="text-xs text-slate-500">${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                    </div>
+                    <i class="ph ph-check-circle text-green-500 text-xl ml-2"></i>
+                `;
+                fileListContainer.appendChild(fileItem);
+            });
+        }
+
+        // Handle Form Submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // UI Loading State
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+            btnText.textContent = 'Memproses...';
+            btnIcon.classList.add('hidden');
+            loadingIcon.classList.remove('hidden');
+
+            // Simulate Network Request / Upload Delay (2 seconds)
+            setTimeout(() => {
+                // Reset Form UI
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+                btnText.textContent = 'Kirim Dokumen';
+                btnIcon.classList.remove('hidden');
+                loadingIcon.classList.add('hidden');
+                
+                // Show Custom Modal
+                openModal();
+                
+                // Clear form
+                form.reset();
+                fileListContainer.innerHTML = '';
+                fileListContainer.classList.add('hidden');
+                fileInfoText.classList.remove('hidden');
+
+            }, 2000);
+        });
+
+        // Modal Functions
+        function openModal() {
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before animating
+            setTimeout(() => {
+                modalPanel.classList.remove('scale-95', 'opacity-0');
+                modalPanel.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modalPanel.classList.remove('scale-100', 'opacity-100');
+            modalPanel.classList.add('scale-95', 'opacity-0');
+            
+            // Wait for transition to finish before hiding
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
